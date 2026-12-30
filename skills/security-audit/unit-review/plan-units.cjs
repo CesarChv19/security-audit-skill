@@ -91,7 +91,11 @@ const CODE = new RegExp(
   "|ps1|psm1|bat|cmd|sql|tf|hcl|rego|cue|nix|bzl|gradle|cmake|s|asm)$", "i");
 // Templates, interface descriptions, and configuration. Reviewed up to LIMITS.dataFileBytes.
 const CONFIG = new RegExp(
-  "\\.(html?|xhtml|erb|ejs|hbs|handlebars|mustache|jinja2?|j2|twig|tpl|tmpl|liquid|pug|jade|haml|slim|jsp|jspx|cshtml|razor|aspx" +
+  "\\.(html?|xhtml|erb|ejs|hbs|handlebars|mustache|jinja2?|j2|twig|tpl|tmpl|liquid|pug|jade|haml|slim|jsp|jspx|cshtml|razor" +
+  // ASP.NET: a page (.aspx), a user control (.ascx), a handler (.ashx, .asmx), an application file (.asax), and a
+  // master page (.master) hold markup and inline code; .config holds the settings of the server and the application
+  // (Web.config: view-state protection, request validation, error pages, authentication, connection strings).
+  "|aspx|ascx|ashx|asmx|asax|master|config" +
   "|ya?ml|json5?|jsonc|toml|ini|conf|cfg|cnf|xml|plist|properties|env|proto|thrift|graphqls?|gql|avsc|service|socket|timer" +
   "|rules|policy|htaccess)$", "i");
 const NAMED = /(^|\/)(Dockerfile|Containerfile|Makefile|GNUmakefile|Jenkinsfile|Vagrantfile|Rakefile|Gemfile|Procfile|Caddyfile|Tiltfile|Justfile|BUILD|WORKSPACE|\.env(\.[\w.-]+)?|\.npmrc|\.pypirc|nginx\.conf|sudoers|_headers|_redirects)(\.[\w.-]+)?$/;

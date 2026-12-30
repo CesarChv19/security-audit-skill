@@ -72,7 +72,11 @@ const STATE_WORDS = /\b(session|refresh_?token|access_?token|revoke|revocation|o
 // Words that mark trust in a claim or a header that another service sets: ask for the context repository.
 const TRUST_WORDS = /\b(x-forwarded|cf-access|gateway|jwt|claims?|internal_id|service[-_ ]?binding|upstream|assertion|bearer)\b/gi;
 // Route and RPC registrations of common frameworks.
-const ROUTE_WORDS = /\b(?:router|app|r|mux|e|api|group|srv|server)\.(?:get|post|put|patch|delete|all|add|on|route|handle|handlefunc|method)\s*\(|@(?:Get|Post|Put|Patch|Delete)Mapping|@(?:app|router|bp|blueprint)\.(?:route|get|post|put|delete)\b/gi;
+// The verb attribute of an ASP.NET action, not `[Route]`: an action usually has both, and counting both doubles it.
+const ROUTE_WORDS = /\b(?:router|app|r|mux|e|api|group|srv|server)\.(?:get|post|put|patch|delete|all|add|on|route|handle|handlefunc|method)\s*\(|@(?:Get|Post|Put|Patch|Delete)Mapping|@(?:app|router|bp|blueprint)\.(?:route|get|post|put|delete)\b|\[(?:HttpGet|HttpPost|HttpPut|HttpPatch|HttpDelete|HttpHead|HttpOptions|AcceptVerbs)\b|\.Map(?:Get|Post|Put|Patch|Delete|Methods)\s*\(/gi;
+// Server-page frameworks map one file to one URL: the file is the route, and the code registers nothing. Only the
+// extensions whose framework serves every such file directly (ASP.NET pages, handlers, and services; JSP pages).
+const PAGE_ROUTE = /\.(aspx|ashx|asmx|jspx?)$/i;
 // Router and proxy configuration files: a service whose routes are in such a file has few route registrations in code.
 const ROUTER_CONFIG = /(^|\/)(Caddyfile[^/]*|[^/]*\.caddyfile|[^/]*caddy[^/]*\.(json|ya?ml)|nginx[^/]*\.conf|[^/]*\.nginx|conf\.d\/[^/]+\.conf|sites-(available|enabled)\/[^/]+|envoy[^/]*\.ya?ml|[^/]*ingress[^/]*\.ya?ml|[^/]*(gateway|routes?|proxy|traefik|kong|haproxy)[^/]*\.(json|ya?ml|toml|cfg))$/i;
 // A JSON or YAML file with a routes or match key is a router configuration too.
@@ -233,6 +237,8 @@ function signals(repo, files, acceptLinks = false) {
   let routes = 0;
   const stateFiles = new Set();
   for (const file of files) {
+    // A server page is a route by its path: count it before the read, so that a page too large to read still counts.
+    if (PAGE_ROUTE.test(file)) routes += 1;
     const read = targetFiles.readTarget(repo, file, { maxBytes: READ_BYTES, acceptLinks });
     if (read.text === undefined) continue;
     const text = read.text;

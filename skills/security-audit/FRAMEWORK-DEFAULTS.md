@@ -60,6 +60,20 @@ Files: application.properties, application.yml, application.yaml, application-*.
 - Errors: `server.error.include-stacktrace`, `include-message`, and `include-exception` show internals when set to `always`.
 - Proxy: `server.forward-headers-strategy` trusts the `X-Forwarded-*` headers.
 
+## ASP.NET (Web Forms and MVC on the .NET Framework)
+Files: Web.config, web.config, App.config, app.config
+
+- Machine key: a literal `validationKey` or `decryptionKey` in `<machineKey>` lets anyone who reads the file forge a view state, a forms-authentication ticket, and an anti-forgery token. A forged view state deserializes into code execution. The same key in two applications makes each one forge for the other. `IsolateApps` in the value removes that sharing.
+- View state: `ViewStateUserKey` is empty by default, so a view state replays against another user (CSRF). `viewStateEncryptionMode` is `Auto`: the view state is signed but readable unless a control asks for encryption. `enableViewStateMac="false"` is ignored from .NET 4.5.2 and is a defect on an older target.
+- Authorization: `<authorization>` allows every user by default, and it matches the path as the URL gives it. A page is public unless its own code checks the user, and a `<location path="...">` block protects only that path: another casing, another route to the same file, or a handler mapped elsewhere does not get the check.
+- Request validation: `validateRequest` is on for pages, but it is a filter and not an output encoder. `requestValidationMode="2.0"` restricts it to pages, and `validateRequest="false"` in `<pages>` or in a `@Page` directive removes it. A value that reaches SQL, a command, or a redirect is not covered by it at all.
+- Errors and debug: `<customErrors mode="RemoteOnly">` is the default and still gives a stack trace to a local request; `mode="Off"` gives it to everyone. `<compilation debug="true">` keeps symbols and turns off request timeouts.
+- Trace: `<trace enabled="true" localOnly="false">` serves `trace.axd` with the recent requests, their headers, their form values, and the session.
+- Cookies: `httpOnlyCookies` and `requireSSL` of `<httpCookies>` are off by default, and so is `requireSSL` of `<forms>`. `cookieless` set to `UseUri` or `AutoDetect` puts the session or the authentication ticket in the URL, where a referrer and a proxy log keep it.
+- Session: the session identifier is not regenerated when a user signs in (session fixation), `regenerateExpiredSessionId` applies only to an expired cookieless identifier, and the default timeout is 20 minutes.
+- Secrets: a connection string, an API key, or a password is in clear in the file unless `aspnet_regiis -pe` encrypted that section. A `configSource` or `file=` attribute moves it to another file that the review must read too.
+- Headers and limits: there is no HSTS, CSP, or frame protection by default, and IIS sends `X-AspNet-Version` and `X-Powered-By` unless `<httpProtocol>` removes them. `maxRequestLength` of `<httpRuntime>` is 4096 KB, and `enableHeaderChecking` (on by default) is what stops header injection.
+
 ## Express
 Files: *.js, *.mjs, *.cjs, *.ts, *.mts, *.cts
 Imports: express()
